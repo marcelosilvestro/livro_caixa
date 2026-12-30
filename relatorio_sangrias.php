@@ -74,6 +74,9 @@ include('nav/header.php');
                     <table class="lc-table">
                         <thead>
                             <tr>
+                                <th style="width: 36px; text-align: center;">
+                                    <input type="checkbox" id="chkTodasSangrias" title="Selecionar todas" aria-label="Selecionar todas as sangrias" style="cursor: pointer; vertical-align: middle;">
+                                </th>
                                 <th>Data</th>
                                 <th style="text-align: right;">Valor da Sangria</th>
                             </tr>
@@ -83,7 +86,10 @@ include('nav/header.php');
                                 $dataBr = date('d/m/Y', strtotime($s['data_referencia']));
                                 $valorFmt = number_format((float)$s['valor_sangria'], 2, ',', '.');
                             ?>
-                            <tr>
+                            <tr class="linha-sangria" style="cursor: pointer;">
+                                <td style="text-align: center;">
+                                    <input type="checkbox" class="chk-sangria" data-centavos="<?= (int)round((float)$s['valor_sangria'] * 100) ?>" aria-label="Selecionar sangria de <?= $dataBr ?>" style="cursor: pointer; vertical-align: middle;">
+                                </td>
                                 <td>
                                     <div style="font-weight: 600; color: #333;"><?= $dataBr ?></div>
                                 </td>
@@ -96,6 +102,19 @@ include('nav/header.php');
                     </table>
                 <?php endif; ?>
             </div>
+            <?php if (count($sangrias) > 0): ?>
+            <!-- Soma das sangrias selecionadas (fora da área de rolagem) -->
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 10px 16px; background: #f7f8fa; border-top: 1px solid #e2e4e9; flex-shrink: 0;">
+                <div style="display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 600; color: #6b7280;">
+                    <span id="qtdSelecionadas">Nenhuma selecionada</span>
+                    <button type="button" id="btnLimparSelecao" class="lc-btn-outline" style="display: none; height: 26px; padding: 0 10px; font-size: 11px; background: #fff; border: 1px solid #d1d5db; border-radius: 6px; cursor: pointer;">Limpar</button>
+                </div>
+                <div style="font-size: 12px; font-weight: 700; color: #6b7280;">
+                    Total selecionado:
+                    <span id="totalSelecionado" style="font-size: 16px; font-weight: 800; color: #c0392b; margin-left: 6px;">R$ 0,00</span>
+                </div>
+            </div>
+            <?php endif; ?>
         </div>
         
     </div>
@@ -108,6 +127,54 @@ include('nav/header.php');
 
 <?php include('../../baixo.php'); ?>
 <script src="../../menu.js.hhvm"></script>
+<script>
+// Seleção de sangrias para conferência: soma em centavos, só na tela (nada é gravado).
+(function () {
+    var todas = document.getElementById('chkTodasSangrias');
+    if (!todas) return; // mês sem sangrias
+
+    var checks = Array.prototype.slice.call(document.querySelectorAll('.chk-sangria'));
+    var btnLimpar = document.getElementById('btnLimparSelecao');
+
+    function atualizar() {
+        var qtd = 0, centavos = 0;
+        checks.forEach(function (c) {
+            if (c.checked) {
+                qtd++;
+                centavos += parseInt(c.getAttribute('data-centavos'), 10);
+            }
+            c.closest('tr').style.background = c.checked ? '#fdf0ef' : '';
+        });
+        todas.checked = qtd === checks.length;
+        todas.indeterminate = qtd > 0 && qtd < checks.length;
+        btnLimpar.style.display = qtd > 0 ? '' : 'none';
+        document.getElementById('qtdSelecionadas').textContent =
+            qtd === 0 ? 'Nenhuma selecionada' : qtd + (qtd === 1 ? ' selecionada' : ' selecionadas');
+        document.getElementById('totalSelecionado').textContent =
+            'R$ ' + (centavos / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function marcarTodas(valor) {
+        checks.forEach(function (c) { c.checked = valor; });
+        atualizar();
+    }
+
+    checks.forEach(function (c) {
+        c.addEventListener('change', atualizar);
+        // Clicar em qualquer ponto da linha também marca/desmarca
+        c.closest('tr').addEventListener('click', function (e) {
+            if (e.target === c) return;
+            c.checked = !c.checked;
+            atualizar();
+        });
+    });
+    todas.addEventListener('change', function () { marcarTodas(todas.checked); });
+    btnLimpar.addEventListener('click', function () { marcarTodas(false); });
+
+    // O navegador pode restaurar as marcações ao recarregar ou voltar para a página
+    window.addEventListener('pageshow', atualizar);
+})();
+</script>
 
 </body>
 </html>
