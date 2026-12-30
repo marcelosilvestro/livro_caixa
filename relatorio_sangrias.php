@@ -74,11 +74,11 @@ include('nav/header.php');
                     <table class="lc-table">
                         <thead>
                             <tr>
+                                <th>Data</th>
+                                <th style="text-align: right;">Valor da Sangria</th>
                                 <th style="width: 36px; text-align: center;">
                                     <input type="checkbox" id="chkTodasSangrias" title="Selecionar todas" aria-label="Selecionar todas as sangrias" style="cursor: pointer; vertical-align: middle;">
                                 </th>
-                                <th>Data</th>
-                                <th style="text-align: right;">Valor da Sangria</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -87,14 +87,14 @@ include('nav/header.php');
                                 $valorFmt = number_format((float)$s['valor_sangria'], 2, ',', '.');
                             ?>
                             <tr class="linha-sangria" style="cursor: pointer;">
-                                <td style="text-align: center;">
-                                    <input type="checkbox" class="chk-sangria" data-centavos="<?= (int)round((float)$s['valor_sangria'] * 100) ?>" aria-label="Selecionar sangria de <?= $dataBr ?>" style="cursor: pointer; vertical-align: middle;">
-                                </td>
                                 <td>
                                     <div style="font-weight: 600; color: #333;"><?= $dataBr ?></div>
                                 </td>
                                 <td style="text-align: right; font-weight: 700; color: #c0392b;">
                                     R$ <?= $valorFmt ?>
+                                </td>
+                                <td style="text-align: center;">
+                                    <input type="checkbox" class="chk-sangria" data-centavos="<?= (int)round((float)$s['valor_sangria'] * 100) ?>" aria-label="Selecionar sangria de <?= $dataBr ?>" style="cursor: pointer; vertical-align: middle;">
                                 </td>
                             </tr>
                             <?php endforeach; ?>
