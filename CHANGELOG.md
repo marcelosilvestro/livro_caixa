@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1 — 30/12/2026
+
+- Relatório de Sangrias: caixa de seleção em cada sangria (e uma para marcar todas), com a
+  quantidade e o total selecionado no rodapé do painel. Ajuda a conferir o caixa no meio do
+  período; é só na tela, nada é gravado.
+
 ## 1.0.0 — 06/10/2026
 
 Primeira versão pública.
